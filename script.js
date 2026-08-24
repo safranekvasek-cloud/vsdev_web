@@ -63,7 +63,6 @@ function canMove(x, y) {
 }
 
 function tapMove(targetX, targetY) {
-    // jednoduchý pathfinding: krok po kroku směrem k cíli
     const dx = Math.sign(targetX - player.x);
     const dy = Math.sign(targetY - player.y);
 
@@ -82,7 +81,6 @@ function tapMove(targetX, targetY) {
             }, 50);
         }
 
-        // pokračuj v pohybu, dokud nedojdeš
         if (player.x !== targetX || player.y !== targetY) {
             setTimeout(() => tapMove(targetX, targetY), 60);
         }
@@ -99,4 +97,4 @@ function startGame() {
     render();
 }
 
-startGame();
+window.onload = startGame;
