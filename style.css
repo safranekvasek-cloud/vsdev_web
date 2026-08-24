@@ -1,56 +1,39 @@
 body {
-  font-family: sans-serif;
-  background: #0b1e3b;
-  color: #f0f0f0;
-  text-align: center;
+    margin: 0;
+    background: #0b0c10;
+    color: #c5c6c7;
+    font-family: system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
 }
 
-#background {
-  font-size: 8rem;
-  opacity: 0.2;
-  position: absolute;
-  top: 80px;
-  left: 50%;
-  transform: translateX(-50%);
+#map {
+    display: grid;
+    gap: 2px;
+    background: #1f2833;
+    padding: 8px;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    margin-top: 1rem;
 }
 
-#rod {
-  font-size: 4rem;
-  position: absolute;
-  top: 120px;
-  right: 20px;
-  transform: rotate(20deg);
+.tile {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
 }
 
-.mainButton {
-  margin-top: 200px;
-  padding: 20px 40px;
-  font-size: 1.5rem;
-  background: #1e4fa8;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-}
-
-.mainButton:hover {
-  background: #2a66d1;
-}
-
-#catchCard {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: #1a2d52;
-  padding: 20px;
-  border-radius: 12px;
-  font-size: 1.4em;
-  width: 300px;
-  color: white;
-  z-index: 10;
-}
-
-.hidden {
-  display: none;
+/* Mobilní škálování */
+@media (max-width: 600px) {
+    .tile {
+        width: 1.6rem;
+        height: 1.6rem;
+        font-size: 1.2rem;
+    }
 }
