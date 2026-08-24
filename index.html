@@ -2,15 +2,27 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Emoji Map Game – Tap to Move</title>
+    <title>Emoji Map Game – Unified</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <h1>Emoji Map Game</h1>
-<div id="info">Klikni na políčko → hráč se tam pokusí dojít.</div>
+<div id="info">
+    Najdi východ 🚪.  
+    Ovládání: šipky na klávesnici nebo tlačítka níže.
+</div>
 
 <div id="map"></div>
+
+<div id="controls">
+    <button data-dir="up">⬆️</button>
+    <div>
+        <button data-dir="left">⬅️</button>
+        <button data-dir="right">➡️</button>
+    </div>
+    <button data-dir="down">⬇️</button>
+</div>
 
 <button id="restart">Nová mapa</button>
 
