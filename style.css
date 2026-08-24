@@ -29,11 +29,34 @@ body {
     user-select: none;
 }
 
-/* Mobilní škálování */
-@media (max-width: 600px) {
-    .tile {
-        width: 1.6rem;
-        height: 1.6rem;
-        font-size: 1.2rem;
-    }
+#controls {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+#controls > div {
+    display: flex;
+    gap: 0.4rem;
+}
+
+#controls button,
+#restart {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.6rem;
+    border-radius: 8px;
+    border: none;
+    background: #1f2833;
+    color: #c5c6c7;
+    cursor: pointer;
+}
+
+#restart {
+    margin-top: 0.8rem;
+    width: auto;
+    padding: 0.4rem 1rem;
+    font-size: 1rem;
 }
