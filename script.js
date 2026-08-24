@@ -1,127 +1,102 @@
-const castButton = document.getElementById('castButton');
+const SIZE = 15;
+const WALL = "🧱";
+const FLOOR = "▫️";
+const PLAYER = "🧍";
+const EXIT = "🚪";
 
-const triesSpan = document.getElementById('tries');
-const catchesSpan = document.getElementById('catches');
-const successRateSpan = document.getElementById('successRate');
+let grid = [];
+let player = { x: 1, y: 1 };
+let exit = { x: SIZE - 2, y: SIZE - 2 };
 
-const catchCard = document.getElementById('catchCard');
-const catchContent = document.getElementById('catchContent');
-const closeCard = document.getElementById('closeCard');
+const mapEl = document.getElementById("map");
+const restartBtn = document.getElementById("restart");
 
-let tries = 0;
-let catches = 0;
+function initGrid() {
+    grid = Array(SIZE).fill().map(() => Array(SIZE).fill(WALL));
+}
 
-const fishList = [
-  {
-    name: "Plotice",
-    emoji: "🐟",
-    rarity: "Common",
-    chance: 40,
-    minWeight: 0.2,
-    maxWeight: 1.0,
-    minLength: 10,
-    maxLength: 25,
-    value: 5,
-    description: "Malá, běžná ryba."
-  },
-  {
-    name: "Okoun",
-    emoji: "🐠",
-    rarity: "Uncommon",
-    chance: 25,
-    minWeight: 0.3,
-    maxWeight: 1.5,
-    minLength: 15,
-    maxLength: 30,
-    value: 12,
-    description: "Dravá ryba, oblíbená mezi rybáři."
-  },
-  {
-    name: "Kapr",
-    emoji: "🐡",
-    rarity: "Rare",
-    chance: 20,
-    minWeight: 1.0,
-    maxWeight: 8.0,
-    minLength: 30,
-    maxLength: 70,
-    value: 30,
-    description: "Velká ryba, často trofejní."
-  },
-  {
-    name: "Sumec",
-    emoji: "🐋",
-    rarity: "Epic",
-    chance: 10,
-    minWeight: 5.0,
-    maxWeight: 40.0,
-    minLength: 60,
-    maxLength: 150,
-    value: 80,
-    description: "Obří ryba, skutečná výzva."
-  },
-  {
-    name: "Zlatá rybka",
-    emoji: "🐳",
-    rarity: "Legendary",
-    chance: 5,
-    minWeight: 0.1,
-    maxWeight: 0.3,
-    minLength: 5,
-    maxLength: 10,
-    value: 200,
-    description: "Extrémně vzácná ryba."
-  }
-];
+function carveMaze() {
+    function carve(x, y) {
+        grid[y][x] = FLOOR;
+        const dirs = [
+            [2, 0], [-2, 0], [0, 2], [0, -2]
+        ].sort(() => Math.random() - 0.5);
 
-function cast() {
-  tries++;
+        for (const [dx, dy] of dirs) {
+            const nx = x + dx;
+            const ny = y + dy;
 
-  const roll = Math.random() * 100;
-  let cumulative = 0;
-  let caughtFish = null;
-
-  for (const fish of fishList) {
-    cumulative += fish.chance;
-    if (roll <= cumulative) {
-      caughtFish = fish;
-      break;
+            if (nx > 0 && nx < SIZE - 1 && ny > 0 && ny < SIZE - 1 && grid[ny][nx] === WALL) {
+                grid[y + dy / 2][x + dx / 2] = FLOOR;
+                carve(nx, ny);
+            }
+        }
     }
-  }
-
-  if (!caughtFish) {
-    updateStats();
-    return;
-  }
-
-  catches++;
-
-  const weight = (Math.random() * (caughtFish.maxWeight - caughtFish.minWeight) + caughtFish.minWeight).toFixed(2);
-  const length = Math.floor(Math.random() * (caughtFish.maxLength - caughtFish.minLength) + caughtFish.minLength);
-
-  catchContent.innerHTML = `
-    <div style="font-size:3rem">${caughtFish.emoji}</div>
-    <h3>${caughtFish.name}</h3>
-    <p>Vzácnost: ${caughtFish.rarity}</p>
-    <p>Váha: ${weight} kg</p>
-    <p>Délka: ${length} cm</p>
-    <p>Hodnota: ${caughtFish.value} 💰</p>
-    <p>${caughtFish.description}</p>
-  `;
-  catchCard.classList.remove('hidden');
-
-  updateStats();
+    carve(1, 1);
 }
 
-function updateStats() {
-  triesSpan.textContent = tries;
-  catchesSpan.textContent = catches;
-  const rate = tries === 0 ? 0 : Math.round((catches / tries) * 100);
-  successRateSpan.textContent = `${rate}%`;
+function render() {
+    mapEl.innerHTML = "";
+    mapEl.style.gridTemplateColumns = `repeat(${SIZE}, auto)`;
+
+    for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+            const tile = document.createElement("div");
+            tile.className = "tile";
+            tile.dataset.x = x;
+            tile.dataset.y = y;
+
+            if (x === player.x && y === player.y) tile.textContent = PLAYER;
+            else if (x === exit.x && y === exit.y) tile.textContent = EXIT;
+            else tile.textContent = grid[y][x] === WALL ? WALL : FLOOR;
+
+            tile.addEventListener("click", () => tapMove(x, y));
+
+            mapEl.appendChild(tile);
+        }
+    }
 }
 
-closeCard.addEventListener('click', () => {
-  catchCard.classList.add('hidden');
-});
+function canMove(x, y) {
+    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return false;
+    return grid[y][x] === FLOOR || (x === exit.x && y === exit.y);
+}
 
-castButton.addEventListener('click', cast);
+function tapMove(targetX, targetY) {
+    // jednoduchý pathfinding: krok po kroku směrem k cíli
+    const dx = Math.sign(targetX - player.x);
+    const dy = Math.sign(targetY - player.y);
+
+    const nextX = player.x + dx;
+    const nextY = player.y + dy;
+
+    if (canMove(nextX, nextY)) {
+        player.x = nextX;
+        player.y = nextY;
+        render();
+
+        if (player.x === exit.x && player.y === exit.y) {
+            setTimeout(() => {
+                alert("Našel jsi východ! 🚪🎉");
+                startGame();
+            }, 50);
+        }
+
+        // pokračuj v pohybu, dokud nedojdeš
+        if (player.x !== targetX || player.y !== targetY) {
+            setTimeout(() => tapMove(targetX, targetY), 60);
+        }
+    }
+}
+
+restartBtn.addEventListener("click", startGame);
+
+function startGame() {
+    initGrid();
+    carveMaze();
+    player = { x: 1, y: 1 };
+    exit = { x: SIZE - 2, y: SIZE - 2 };
+    render();
+}
+
+startGame();
